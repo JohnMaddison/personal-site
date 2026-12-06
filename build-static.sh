@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Build the static site into dist/ for Cloudflare Pages.
+# Build the static site into dist/ for Cloudflare.
 # Usage: bash build-static.sh
 #
 # Personal details are not stored in the repo. On Cloudflare they come from the

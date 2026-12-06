@@ -1,4 +1,4 @@
-# Security headers for Cloudflare Pages (same set as security-headers.conf).
+# Security headers for Cloudflare (same set as security-headers.conf).
 /*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff

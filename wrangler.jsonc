@@ -1,0 +1,8 @@
+// Cloudflare Workers config: serve the static site built by build-static.sh.
+{
+  "name": "personal-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
