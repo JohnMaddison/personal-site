@@ -1,0 +1,43 @@
+services:
+  johnmaddison-nginx:
+    build:
+        context: src
+        dockerfile: dockerfile
+        args:
+          CONTACT_PHONE: ${CONTACT_PHONE:?set CONTACT_PHONE in .env}
+          CONTACT_EMAIL: ${CONTACT_EMAIL:?set CONTACT_EMAIL in .env}
+          CONTACT_LOCATION: ${CONTACT_LOCATION:?set CONTACT_LOCATION in .env}
+          CONTACT_BORN: ${CONTACT_BORN:?set CONTACT_BORN in .env}
+          COMPANY_ORG_NR: ${COMPANY_ORG_NR:?set COMPANY_ORG_NR in .env}
+          COMPANY_ADDRESS: ${COMPANY_ADDRESS:?set COMPANY_ADDRESS in .env}
+          COMPANY_BANKGIRO: ${COMPANY_BANKGIRO:?set COMPANY_BANKGIRO in .env}
+    container_name: johnmaddison-nginx
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /var/run/nginx:uid=1001,gid=1001
+      - /var/cache/nginx:uid=1001,gid=1001
+    mem_limit: 128m
+    cpus: 0.5
+    networks:
+      - johnmaddison_network
+
+  tunnel:
+    container_name: cloudflared-tunnel-johnmaddison
+    image: cloudflare/cloudflared:latest
+    pull_policy: always
+    restart: unless-stopped
+    networks:
+      - johnmaddison_network
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+
+networks:
+  johnmaddison_network:
+    driver: bridge

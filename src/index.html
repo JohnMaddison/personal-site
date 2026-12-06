@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+    <title>John Maddison - Software Engineer & IT Consultant</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --green: #00ff41;
+            --text: #25c94b;
+            --muted: #109a35;
+            --line: #0b4a1c;
+            --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--mono);
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            min-height: 100vh;
+        }
+
+        /* faint CRT scanlines */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.18) 3px);
+            z-index: 10;
+        }
+
+        ::selection {
+            background: var(--green);
+            color: var(--bg);
+        }
+
+        a {
+            color: var(--green);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        a:hover {
+            background: var(--green);
+            color: var(--bg);
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .cv-card {
+            background: var(--bg);
+            border: 1px solid var(--line);
+        }
+
+        .term-bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 6px 14px;
+            border-bottom: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 0.85em;
+        }
+
+        .prompt-line {
+            color: var(--green);
+            font-weight: 700;
+            margin-bottom: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .prompt {
+            color: var(--muted);
+            margin-right: 0.5ch;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 0.6em;
+            height: 1.1em;
+            background: var(--green);
+            vertical-align: text-bottom;
+            animation: blink 1.1s steps(1) infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cursor { animation: none; }
+        }
+
+        .header {
+            padding: 28px 32px 24px;
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .header-main {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .profile-img {
+            width: 110px;
+            height: 110px;
+            flex-shrink: 0;
+            border: 1px solid var(--green);
+            padding: 3px;
+        }
+
+        .profile-img img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(1) contrast(1.1);
+        }
+
+        .name {
+            font-size: 2.2em;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--green);
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.45);
+        }
+
+        .title {
+            font-size: 1.05em;
+            color: var(--text);
+            margin-top: 6px;
+        }
+
+        .title::before {
+            content: '> ';
+            color: var(--muted);
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2px 24px;
+        }
+
+        .contact-item {
+            display: flex;
+            gap: 1ch;
+            overflow-wrap: anywhere;
+        }
+
+        .key {
+            color: var(--muted);
+            min-width: 6ch;
+            flex-shrink: 0;
+        }
+
+        .key::after {
+            content: ':';
+        }
+
+        .reveal {
+            font: inherit;
+            color: var(--muted);
+            background: none;
+            border: 0;
+            padding: 0;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .reveal .redacted {
+            color: var(--green);
+            letter-spacing: -0.05em;
+        }
+
+        .reveal:hover, .reveal:focus-visible {
+            color: var(--green);
+            outline: none;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .content {
+            padding: 28px 32px 32px;
+        }
+
+        .section {
+            margin-bottom: 34px;
+        }
+
+        .section-title {
+            font-size: 1em;
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .summary {
+            max-width: 75ch;
+        }
+
+        .note {
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        .company-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2px 24px;
+        }
+
+        .company-detail {
+            display: flex;
+            gap: 1ch;
+            align-items: flex-start;
+        }
+
+        .company-detail-label {
+            color: var(--muted);
+            min-width: 10ch;
+            flex-shrink: 0;
+        }
+
+        .company-detail-value {
+            overflow-wrap: anywhere;
+        }
+
+        .copy {
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: 0;
+            padding: 0;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .copy::after {
+            content: ' [copy]';
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .copy:hover, .copy:focus-visible {
+            color: var(--green);
+            outline: none;
+        }
+
+        .copy[data-state="copied"]::after {
+            content: ' [copied to clipboard]';
+            color: var(--green);
+        }
+
+        .copy[data-state="failed"]::after {
+            content: ' [copy failed]';
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .experience-item, .education-item {
+            margin-bottom: 22px;
+            padding-left: 16px;
+            border-left: 1px solid var(--line);
+        }
+
+        .experience-item:last-child, .education-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .job-title, .degree {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .company, .school {
+            display: inline;
+            color: var(--text);
+        }
+
+        .company::before, .school::before {
+            content: '@ ';
+            color: var(--muted);
+        }
+
+        .date {
+            display: inline;
+            color: var(--muted);
+            margin-left: 1ch;
+            white-space: nowrap;
+        }
+
+        .date::before {
+            content: '[';
+        }
+
+        .date::after {
+            content: ']';
+        }
+
+        ul.description {
+            list-style: none;
+            margin-top: 8px;
+            max-width: 90ch;
+        }
+
+        ul.description li {
+            position: relative;
+            padding-left: 2.5ch;
+            margin-bottom: 5px;
+        }
+
+        ul.description li::before {
+            content: '-';
+            position: absolute;
+            left: 0.5ch;
+            color: var(--muted);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .skill-category {
+            display: grid;
+            grid-template-columns: 24ch 1fr;
+            gap: 4px 12px;
+            align-items: start;
+        }
+
+        .skill-category h4 {
+            font-size: 1em;
+            font-weight: 400;
+            color: var(--muted);
+            padding: 2px 0;
+        }
+
+        .skill-category h4::after {
+            content: '/';
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .skill-tag {
+            border: 1px solid var(--line);
+            color: var(--text);
+            padding: 1px 8px;
+            white-space: nowrap;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--line);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--muted);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                font-size: 14px;
+            }
+
+            .container {
+                padding: 8px;
+            }
+
+            .header, .content {
+                padding: 20px 16px;
+            }
+
+            .name {
+                font-size: 1.7em;
+            }
+
+            .contact-info, .company-details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .skill-category {
+                grid-template-columns: 1fr;
+            }
+
+            .date {
+                display: block;
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-main {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .profile-img {
+                width: 90px;
+                height: 90px;
+            }
+
+            .term-bar span:last-child {
+                display: none;
+            }
+        }
+
+        @media print {
+            body::after { display: none; }
+            .cursor { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <span id="copy-status" class="sr-only" role="status"></span>
+    <div class="container">
+        <div class="cv-card">
+            <div class="term-bar" aria-hidden="true">
+                <span>john@maddison: ~</span>
+                <span>bash</span>
+            </div>
+            <div class="header">
+                <p class="prompt-line"><span class="prompt">john@maddison:~$</span> whoami</p>
+                <div class="header-main">
+                    <div class="profile-img">
+                        <img src="john.png" alt="John Maddison" />
+                    </div>
+                    <div>
+                        <h1 class="name">John Maddison</h1>
+                        <p class="title">Software Engineer & IT Consultant</p>
+                    </div>
+                </div>
+                <p class="prompt-line"><span class="prompt">john@maddison:~$</span> cat contact.txt</p>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <span class="key">tel</span>
+                        <button type="button" class="reveal" data-kind="tel" data-v="${CONTACT_PHONE_ENC}" aria-label="Reveal phone number"><span class="redacted" aria-hidden="true">████████████</span> [click to reveal]</button>
+                    </div>
+                    <div class="contact-item">
+                        <span class="key">mail</span>
+                        <button type="button" class="reveal" data-kind="mail" data-v="${CONTACT_EMAIL_ENC}" aria-label="Reveal email address"><span class="redacted" aria-hidden="true">████████████</span> [click to reveal]</button>
+                    </div>
+                    <div class="contact-item">
+                        <span class="key">web</span>
+                        <a href="https://linkedin.com/in/john-maddison" target="_blank" rel="noopener noreferrer">linkedin.com/in/john-maddison</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="key">loc</span>
+                        <span>${CONTACT_LOCATION}</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="key">born</span>
+                        <span>${CONTACT_BORN}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content">
+                <section class="section">
+                    <h2 class="section-title" aria-label="Professional Summary"><span class="prompt">john@maddison:~$</span> cat about.txt</h2>
+                    <div class="summary">
+                        Dedicated computer entusiast and experienced Software Engineer with a broad experience in cloud, embedded systems, and full-stack development.
+                        <p class="note"># Note: this page was generated by AI, based on my actual CV.</p>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title" aria-label="Company Information"><span class="prompt">john@maddison:~$</span> cat company.conf</h2>
+                    <div class="company-info">
+                        <div class="company-details-grid">
+                            <div class="company-detail">
+                                <span class="company-detail-label">Name:</span>
+                                <button type="button" class="company-detail-value copy" title="Copy to clipboard">Maddison Tech AB</button>
+                            </div>
+                            <div class="company-detail">
+                                <span class="company-detail-label">Org Nr:</span>
+                                <button type="button" class="company-detail-value copy" title="Copy to clipboard">${COMPANY_ORG_NR}</button>
+                            </div>
+                            <div class="company-detail">
+                                <span class="company-detail-label">Address:</span>
+                                <button type="button" class="company-detail-value copy" title="Copy to clipboard">${COMPANY_ADDRESS}</button>
+                            </div>
+                            <div class="company-detail">
+                                <span class="company-detail-label">Bankgiro:</span>
+                                <button type="button" class="company-detail-value copy" title="Copy to clipboard">${COMPANY_BANKGIRO}</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title" aria-label="Skills"><span class="prompt">john@maddison:~$</span> ls skills/*</h2>
+                    <div class="skills-grid">
+                        <div class="skill-category">
+                            <h4>Programming</h4>
+                            <div class="skill-tags">
+                                <span class="skill-tag">C#</span>
+                                <span class="skill-tag">C++</span>
+                                <span class="skill-tag">C</span>
+                                <span class="skill-tag">Python</span>
+                                <span class="skill-tag">Go (Golang)</span>
+                            </div>
+                        </div>
+                        <div class="skill-category">
+                            <h4>Frameworks</h4>
+                            <div class="skill-tags">
+                                <span class="skill-tag">.NET Core</span>
+                                <span class="skill-tag">ASP.NET Core</span>
+                                <span class="skill-tag">React</span>
+                                <span class="skill-tag">FastAPI</span>
+                                <span class="skill-tag">Flask</span>
+                                <span class="skill-tag">Proto.Actor</span>
+                            </div>
+                        </div>
+                        <div class="skill-category">
+                            <h4>Cloud &amp; Infra</h4>
+                            <div class="skill-tags">
+                                <span class="skill-tag">Azure</span>
+                                <span class="skill-tag">Kubernetes</span>
+                                <span class="skill-tag">Azure Kubernetes Service (AKS)</span>
+                                <span class="skill-tag">Bicep</span>
+                                <span class="skill-tag">Terraform</span>
+                                <span class="skill-tag">Linux</span>
+                                <span class="skill-tag">Docker</span>
+                                <span class="skill-tag">Helm</span>
+                                <span class="skill-tag">Argo CD</span>
+                                <span class="skill-tag">Envoy</span>
+                                <span class="skill-tag">NGINX</span>
+                                <span class="skill-tag">CI/CD</span>
+                            </div>
+                        </div>
+                        <div class="skill-category">
+                            <h4>Database &amp; Messaging</h4>
+                            <div class="skill-tags">
+                                <span class="skill-tag">PostgreSQL</span>
+                                <span class="skill-tag">SQL Server</span>
+                                <span class="skill-tag">RabbitMQ</span>
+                                <span class="skill-tag">Redis</span>
+                                <span class="skill-tag">Azure Blob Storage</span>
+                                <span class="skill-tag">Azure Cosmos DB</span>
+                            </div>
+                        </div>
+                        <div class="skill-category">
+                            <h4>Observability</h4>
+                            <div class="skill-tags">
+                                <span class="skill-tag">Prometheus</span>
+                                <span class="skill-tag">Grafana</span>
+                                <span class="skill-tag">Loki</span>
+                                <span class="skill-tag">OpenTelemetry</span>
+                                <span class="skill-tag">Tempo</span>
+                                <span class="skill-tag">Trivy Operator</span>
+                            </div>
+                        </div>
+                        <div class="skill-category">
+                            <h4>Languages</h4>
+                            <div class="skill-tags">
+                                <span class="skill-tag">Swedish (native)</span>
+                                <span class="skill-tag">English (fluent)</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title" aria-label="Experience"><span class="prompt">john@maddison:~$</span> cat experience.log</h2>
+                    <div class="experience-item">
+                        <h3 class="job-title">Cloud Platform Engineer</h3>
+                        <p class="company">Charge Amps AB</p>
+                        <p class="date">Oct 2024 – Present</p>
+                        <ul class="description">
+                            <li>Developed and optimized ASP.NET Core backend services supporting more than 115,000 WebSocket connected OCPP (Open Charge Point Protocol) charging stations and 30,000 measurement devices.</li>
+                            <li>Maintained and optimized Azure cloud infrastructure, with primary responsibility for the production AKS clusters supporting all Charge Amps backend services.</li>
+                            <li>Set up and operated the company's RabbitMQ platform on CloudAMQP: exchanges, queues, users, firewall rules and private links, with metrics exported to Grafana and alerting.</li>
+                            <li>Set up and operated the Argo CD GitOps flow for the backend services.</li>
+                            <li>Performed Kubernetes control-plane and node upgrades while minimizing WebSocket disruptions and maintaining platform stability.</li>
+                            <li>Set up the Kubernetes ingress solution and load balancers, and configured firewalls for the company's labs and factories.</li>
+                            <li>Managed parts of the infrastructure as code with Bicep and Terraform.</li>
+                            <li>Upgraded and tuned Helm charts for a self-hosted observability platform using Grafana, Loki, Prometheus, and Alloy.</li>
+                            <li>Migrated ingress traffic from deprecated NGINX Ingress Controller to Envoy, improving flexibility and traffic control capabilities.</li>
+                            <li>Implemented progressive delivery strategies using Argo Rollouts, enabling canary deployments for critical systems.</li>
+                            <li>Migrated to minimal container images and implemented CVE scanning using Trivy Operator.</li>
+                            <li>Set up Renovate bot for automatic updates of NuGet packages, Azure Pipelines and Docker image tags.</li>
+                            <li>Cleaned up Microsoft Entra ID environment and migrated most workloads to passwordless Workload Identity for increased security.</li>
+                            <li>Set up Grafana MCP and cloud MCP server for agentic workflows with SSO OAuth authentication using agent-gateway.</li>
+                            <li>Reduced infrastructure costs by migrating workloads from Azure Cosmos DB to self-hosted CloudNativePG PostgreSQL and Timescale Cloud.</li>
+                            <li>Set up tracing using Tempo to give more context to agents for refactorings.</li>
+                            <li>Handled production incidents outside office hours, including evenings and weekends.</li>
+                            <li>Onboarded and mentored new developers in the team.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <h3 class="job-title">Software Engineer - Cloud Backend</h3>
+                        <p class="company">Charge Amps AB</p>
+                        <p class="date">Jun 2023 – Oct 2024</p>
+                        <ul class="description">
+                            <li>Designed and developed a distributed OCPP backend using Proto.Actor, enabling horizontal scaling across Kubernetes nodes and resilient failover.</li>
+                            <li>Built an internal migration tool using Python FastAPI and React frontend that automated support workflows for migration of 70,000 charge points to new OCPP firmware.</li>
+                            <li>Integrated Stripe payment to support paid subscriptions for Charge Amps Cloud.</li>
+                            <li>Expanded platform observability through OpenTelemetry metrics and set up alerts for faster incident detection and troubleshooting.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <h3 class="job-title">Software Engineer - Firmware Team</h3>
+                        <p class="company">Charge Amps AB</p>
+                        <p class="date">Jan 2021 – Jun 2023</p>
+                        <ul class="description">
+                            <li>Automated firmware build, test, and deployment pipelines using Azure DevOps, reducing manual release effort.</li>
+                            <li>Created a local OCPP 1.6 test server in Python using WebSockets and FastAPI to validate advanced protocol features on firmware side before cloud-side implementation.</li>
+                            <li>Built test frameworks in Python and Robot Framework that automated the manual testing of the charging stations.</li>
+                            <li>Managed and maintained on-prem Linux-based build infrastructure supporting Yocto firmware development.</li>
+                            <li>Modernized the firmware build system by migrating from Make to CMake, improving maintainability and developer productivity.</li>
+                            <li>Developed an automated hardware rig using relays and servos to perform automatic black-box testing of charging stations.</li>
+                            <li>Developed Raspberry Pi–based remote diagnostic solutions that streamed charging station logs over the network from the test garage.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <h3 class="job-title">Software Engineer - HMI Tactical Mission Team</h3>
+                        <p class="company">Saab AB Aeronautics</p>
+                        <p class="date">May 2020 – Jan 2021</p>
+                        <ul class="description">
+                            <li>Developed and integrated C++ software for tactical aircraft systems used in the JAS 39 Gripen platform.</li>
+                            <li>Performed flight tests in the simulator.</li>
+                            <li>Worked with the tactical teams on graphics in OpenGL.</li>
+                            <li>Optimized software performance and collaborated with multidisciplinary teams to ensure successful system integration.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <h3 class="job-title">Software Engineer - HMI Flight Critical Team</h3>
+                        <p class="company">Saab AB Aeronautics</p>
+                        <p class="date">Aug 2018 – May 2020</p>
+                        <ul class="description">
+                            <li>Served as the primary developer for a flight-critical software component responsible for presenting operational data to pilots during flight.</li>
+                            <li>Developed safety-critical C++ software that met strict real-time and reliability requirements.</li>
+                            <li>Achieved DO-178C certification compliance.</li>
+                            <li>Collaborated closely with verification and certification teams throughout the software development lifecycle.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <h3 class="job-title">Summer Intern</h3>
+                        <p class="company">Saab AB Avionics Systems</p>
+                        <p class="date">Jun 2018 – Aug 2018</p>
+                        <ul class="description">
+                            <li>Created a VHDL module in C using FLI, with a TCP socket for sending and reading data between a VHDL simulation and an external program.</li>
+                            <li>Wrote a program in C++ that replayed network traffic from a stored PCAP file generated in Wireshark to another destination.</li>
+                            <li>Set up a Jenkins server to automatically run unit tests on new commits.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <h3 class="job-title">Bachelor Thesis</h3>
+                        <p class="company">Saab AB Avionics Systems</p>
+                        <p class="date">Mar 2018 – Aug 2018</p>
+                        <ul class="description">
+                            <li>Developed a program in C++ that analysed screenshots of aircraft displays with OpenCV and Tesseract and recognised the symbols on screen for integration testing.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <h3 class="job-title">Summer Intern</h3>
+                        <p class="company">Saab AB Avionics Systems</p>
+                        <p class="date">Jun 2017 – Aug 2017</p>
+                        <ul class="description">
+                            <li>Developed a MySQL database and a Windows GUI in C# for managing and presenting how a department's total competence changes when specific people quit or retire, to help recruit new competence in time.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title" aria-label="Education"><span class="prompt">john@maddison:~$</span> cat education.txt</h2>
+                    <div class="education-item">
+                        <h3 class="degree">Bachelor of Science in Computer Science and Engineering</h3>
+                        <p class="school">Linköping University</p>
+                        <p class="date">June 2018</p>
+                    </div>
+                    <div class="education-item">
+                        <h3 class="degree">Technical Preparatory Year</h3>
+                        <p class="school">KTH Royal Institute of Technology</p>
+                        <p class="date">June 2013</p>
+                    </div>
+                    <div class="education-item">
+                        <h3 class="degree">Software Development</h3>
+                        <p class="school">IT-Gymnasiet Sundbyberg</p>
+                        <p class="date">June 2012</p>
+                    </div>
+                </section>
+                <p class="prompt-line" aria-hidden="true"><span class="prompt">john@maddison:~$</span> <span class="cursor"></span></p>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Contact details are stored encoded and only decoded on click,
+        // so they never appear as plain text in the page source.
+        document.querySelectorAll('.reveal').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var value = atob(btn.dataset.v).split('').reverse().join('');
+                var el;
+                if (btn.dataset.kind === 'mail') {
+                    el = document.createElement('a');
+                    el.href = 'mailto:' + value;
+                } else {
+                    el = document.createElement('span');
+                }
+                el.textContent = value;
+                btn.replaceWith(el);
+            });
+        });
+
+        // Company details: click to copy.
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            // Fallback for pages served over plain http.
+            return new Promise(function (resolve, reject) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) {}
+                ta.remove();
+                ok ? resolve() : reject();
+            });
+        }
+
+        var copyStatus = document.getElementById('copy-status');
+        document.querySelectorAll('.copy').forEach(function (btn) {
+            var timer;
+            btn.addEventListener('click', function () {
+                var text = btn.textContent.trim();
+                copyText(text).then(function () {
+                    btn.dataset.state = 'copied';
+                    copyStatus.textContent = text + ' copied to clipboard';
+                }, function () {
+                    btn.dataset.state = 'failed';
+                    copyStatus.textContent = 'Copy failed';
+                }).then(function () {
+                    clearTimeout(timer);
+                    timer = setTimeout(function () {
+                        delete btn.dataset.state;
+                        copyStatus.textContent = '';
+                    }, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
